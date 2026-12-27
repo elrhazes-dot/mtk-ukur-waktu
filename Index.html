@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPI Matematika Kelas III B — Alat Ukur Waktu (Jam & Menit) | Pak Iman Ridwan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            mathindigo: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+            clockamber: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Pola latar lembut ramah mata untuk siswa SD */
+    body {
+      background-color: #f4f6fc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    /* Animasi transisi halus antar halaman */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Gaya cetak khusus sertifikat */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      #certificate-area {
+        box-shadow: none !important;
+        border: 4px solid #4f46e5 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased selection:bg-mathindigo-100 selection:text-mathindigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR & PROGRESS TRACKER                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identitas Aplikasi -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mathindigo-600 to-violet-700 text-white flex items-center justify-center font-display font-extrabold text-lg shadow-sm">
+          🕒
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-slate-900 text-sm sm:text-base tracking-tight">MPI Matematika • Kelas III B</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-semibold bg-mathindigo-50 text-mathindigo-700 rounded-full border border-mathindigo-200">
+              11 Jan 2027
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">SDN 1 Wangunsari • Alat Ukur Waktu (Jam & Menit)</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Kanan: Info Siswa Aktif, Suara, & Tombol Dashboard Guru -->
+      <div class="flex items-center gap-2">
+        <div id="active-student-badge" class="hidden items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="header-student-name">Siswa</span>
+          <button onclick="logoutStudent()" class="ml-1 text-rose-600 hover:text-rose-700 font-semibold underline" title="Ganti Siswa / Keluar">
+            Keluar
+          </button>
+        </div>
+
+        <button id="btn-sound-toggle" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition text-sm" title="Aktifkan/Matikan Efek Suara">
+          🔊
+        </button>
+
+        <button id="btn-teacher-nav" onclick="openTeacherDashboard()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+          <span>📊</span>
+          <span>Dashboard Guru</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bilah Progress Belajar Siswa (Tampil saat siswa sedang belajar) -->
+    <div id="student-progress-panel" class="hidden bg-slate-50 border-t border-slate-200/80 px-4 py-2.5">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-mathindigo-700 bg-mathindigo-100 px-2.5 py-0.5 rounded-lg" id="step-indicator">Tahap 1 dari 10</span>
+            <span class="font-semibold text-slate-700" id="step-title-label">Selamat Datang</span>
+          </div>
+          <div class="font-bold text-slate-700">
+            Total Progress: <span id="total-progress-text" class="text-mathindigo-600">0%</span>
+          </div>
+        </div>
+
+        <!-- 3 Indikator Progress Utama: Materi, Aktivitas, Evaluasi -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 text-[11px] sm:text-xs">
+          <div class="bg-white p-2 rounded-xl border border-slate-200/90">
+            <div class="flex justify-between font-semibold mb-1">
+              <span class="text-slate-600">📘 Materi</span>
+              <span id="prog-materi-val" class="text-mathindigo-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+              <div id="prog-materi-bar" class="bg-mathindigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-2 rounded-xl border border-slate-200/90">
+            <div class="flex justify-between font-semibold mb-1">
+              <span class="text-slate-600">🧩 Aktivitas</span>
+              <span id="prog-aktivitas-val" class="text-amber-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+              <div id="prog-aktivitas-bar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-2 rounded-xl border border-slate-200/90">
+            <div class="flex justify-between font-semibold mb-1">
+              <span class="text-slate-600">🏆 Evaluasi</span>
+              <span id="prog-evaluasi-val" class="text-emerald-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+              <div id="prog-evaluasi-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION (Pengganti alert() / confirm())                    -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM MODAL DIALOG (Untuk Detail Siswa di Dashboard / Konfirmasi)    -->
+  <!-- ===================================================================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="modal-title" class="font-display font-bold text-lg text-slate-900">Judul Modal</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-600 space-y-3 max-h-[65vh] overflow-y-auto"></div>
+      <div id="modal-footer" class="mt-5 pt-3 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-mathindigo-600 hover:bg-mathindigo-700 text-white text-sm font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION CONTAINER                                            -->
+  <!-- ===================================================================== -->
+  <main id="app-container" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Konten halaman dirender secara dinamis oleh JavaScript -->
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT FOOTER DENGAN KREDIT PENGEMBANG                            -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-auto no-print">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="text-center sm:text-left">
+        <span class="font-semibold text-slate-700">Kurikulum Merdeka • Fase B Kelas III B</span> — SDN 1 Wangunsari, Lembang, Kab. Bandung Barat
+      </div>
+      <div class="px-3 py-1.5 rounded-xl bg-mathindigo-50 border border-mathindigo-200 text-mathindigo-800 font-bold text-center">
+        Dibuat dan dikembangkan oleh Pak Iman Ridwan
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: DATABASE, AUDIO, SIMULATOR JAM, & ALUR MPI          -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. KONFIGURASI KURIKULUM & TAHAPAN HALAMAN MPI MATEMATIKA
+     * =========================================================================
+     */
+    const LESSON_ID = 'MAT-3B-2027-01-11';
+    const STORAGE_KEY = 'mpi_mat_3b_wangunsari_db_v1';
+
+    // Urutan alur pembelajaran siswa setelah Login
+    const STUDENT_STEPS = [
+      { id: 'welcome',     label: 'Welcome Page',              cat: 'materi',    weight: 10 },
+      { id: 'goals',       label: 'Tujuan Pembelajaran',       cat: 'materi',    weight: 25 },
+      { id: 'apersepsi',   label: 'Apersepsi & Pengalaman',    cat: 'materi',    weight: 45 },
+      { id: 'material',    label: 'Materi Alat Ukur Waktu',    cat: 'materi',    weight: 100 },
+      { id: 'interactive', label: 'Simulator Jam Interaktif',  cat: 'aktivitas', weight: 35 },
+      { id: 'guided',      label: 'Latihan Terbimbing',        cat: 'aktivitas', weight: 70 },
+      { id: 'application', label: 'Misi Pengatur Jadwal',      cat: 'aktivitas', weight: 100 },
+      { id: 'assessment',  label: 'Evaluasi Akhir',            cat: 'evaluasi',  weight: 70 },
+      { id: 'reflection',  label: 'Refleksi Diri',             cat: 'evaluasi',  weight: 90 },
+      { id: 'completion',  label: 'Selesai & Sertifikat',      cat: 'evaluasi',  weight: 100 }
+    ];
+
+    // State sesi aktif
+    let currentView = 'login';
+    let activeStudentId = null;
+    let soundEnabled = true;
+
+    // State sub-interaksi materi
+    let materialTab = 0; // 0: Mengenal Alat Ukur Waktu, 1: Fungsi Jarum Jam & Menit, 2: Jadwal Kegiatan Sehari-hari
+
+    // State Simulator Jam Interaktif (Interactive Content)
+    let clockSim = {
+      hour: 7,
+      minute: 0,
+      activeChallengeIdx: 0,
+      challengesSolved: [false, false, false]
+    };
+
+    const CLOCK_CHALLENGES = [
+      {
+        title: 'Misi 1: Bel Masuk Pagi SDN 1 Wangunsari',
+        instruction: 'Atur jarum jam agar menunjukkan pukul 07.00 tepat!',
+        targetHour: 7,
+        targetMinute: 0,
+        hint: 'Jarum pendek menunjuk angka 7, dan jarum panjang menunjuk angka 12.'
+      },
+      {
+        title: 'Misi 2: Waktu Istirahat & Bekal Sehat',
+        instruction: 'Atur jarum jam agar menunjukkan pukul 09.30 (setengah sepuluh)!',
+        targetHour: 9,
+        targetMinute: 30,
+        hint: 'Jarum pendek berada di tengah antara angka 9 dan 10, sedangkan jarum panjang menunjuk angka 6 (30 menit).'
+      },
+      {
+        title: 'Misi 3: Mulai Pelajaran Matematika',
+        instruction: 'Atur jarum jam agar menunjukkan pukul 10.15 (sepuluh lewat lima belas menit)!',
+        targetHour: 10,
+        targetMinute: 15,
+        hint: 'Jarum pendek menunjuk angka 10, dan jarum panjang menunjuk angka 3 (3 × 5 = 15 menit).'
+      }
+    ];
+
+    // State Latihan Terbimbing (Guided Practice)
+    const GUIDED_CLOCK_ITEMS = [
+      {
+        id: 'c1',
+        hour: 6,
+        minute: 0,
+        activity: 'Sarapan pagi sebelum berangkat ke sekolah',
+        options: ['06.00', '12.06'],
+        answer: '06.00',
+        reason: 'jarum pendek menunjuk angka 6 (jam 6) dan jarum panjang tepat di angka 12 (00 menit).'
+      },
+      {
+        id: 'c2',
+        hour: 8,
+        minute: 30,
+        activity: 'Membaca buku di pojok baca kelas III B',
+        options: ['08.06', '08.30'],
+        answer: '08.30',
+        reason: 'jarum pendek berada di antara angka 8 dan 9, sedangkan jarum panjang menunjuk angka 6 yang bernilai 6 × 5 = 30 menit.'
+      },
+      {
+        id: 'c3',
+        hour: 9,
+        minute: 15,
+        activity: 'Berdiskusi kelompok di meja belajar',
+        options: ['09.15', '03.45'],
+        answer: '09.15',
+        reason: 'jarum pendek menunjuk angka 9 dan jarum panjang menunjuk angka 3 yang bernilai 3 × 5 = 15 menit.'
+      },
+      {
+        id: 'c4',
+        hour: 11,
+        minute: 45,
+        activity: 'Persiapan merapikan alat tulis sebelum pulang',
+        options: ['11.45', '09.55'],
+        answer: '11.45',
+        reason: 'jarum pendek mendekati angka 12 (masih pukul 11) dan jarum panjang menunjuk angka 9 yang bernilai 9 × 5 = 45 menit.'
+      }
+    ];
+    let guidedClockAnswers = {};
+    let guidedHandAnswer = null;
+
+    // State Aktivitas Penerapan (Misi Pengatur Jadwal Cerdas Wangunsari)
+    let appAnswers = {
+      case1: null,
+      case2: null,
+      blank1: '',
+      blank2: ''
+    };
+
+    // State Evaluasi Akhir (8 Soal Kontekstual Berbeda dari Latihan)
+    const EVALUATION_QUESTIONS = [
+      {
+        q: '1. Alat ukur waktu baku yang memiliki jarum pendek untuk menunjukkan jam dan jarum panjang untuk menunjukkan menit adalah...',
+        options: ['Jam analog', 'Jam pasir', 'Penggaris kayu', 'Timbangan duduk'],
+        correct: 0,
+        explanation: 'Jam analog menggunakan jarum pendek (jam), jarum panjang (menit), dan jarum halus (detik) untuk menunjukkan waktu baku.'
+      },
+      {
+        q: '2. Pada jam analog, setiap perpindahan jarum panjang dari satu angka ke angka berikutnya bernilai...',
+        options: ['1 menit', '5 menit', '10 menit', '15 menit'],
+        correct: 1,
+        explanation: 'Satu putaran penuh jam adalah 60 menit dibagi 12 angka, sehingga setiap jarak antarangka bernilai 5 menit.'
+      },
+      {
+        q: '3. Jarum pendek menunjuk tepat ke angka 7, sedangkan jarum panjang menunjuk tepat ke angka 12. Waktu yang ditunjukkan jam tersebut adalah...',
+        options: ['Pukul 12.07', 'Pukul 07.12', 'Pukul 07.00', 'Pukul 07.30'],
+        correct: 2,
+        explanation: 'Jarum pendek di angka 7 menunjukkan pukul 7, dan jarum panjang di angka 12 menunjukkan 00 menit (pukul 07.00).'
+      },
+      {
+        q: '4. Ibu menyiapkan bekal sekolah pada pukul setengah tujuh pagi. Jika ditulis dalam bentuk jam digital, pukul setengah tujuh pagi adalah...',
+        options: ['06.30', '07.30', '06.15', '07.06'],
+        correct: 0,
+        explanation: 'Setengah tujuh pagi berarti pukul 6 lewat 30 menit, sehingga ditulis 06.30.'
+      },
+      {
+        q: '5. Pada jam analog, jika jarum panjang menunjuk tepat ke angka 4, maka nilai menit yang ditunjukkan adalah...',
+        options: ['4 menit', '15 menit', '20 menit', '40 menit'],
+        correct: 2,
+        explanation: 'Angka 4 pada jarum panjang dikalikan 5 menit: 4 × 5 = 20 menit.'
+      },
+      {
+        q: '6. Upacara bendera hari Senin di SDN 1 Wangunsari dimulai pukul 07.15. Posisi jarum jam analog yang tepat saat upacara dimulai adalah...',
+        options: [
+          'Jarum pendek di angka 3 dan jarum panjang di angka 7',
+          'Jarum pendek di angka 7 dan jarum panjang di angka 3',
+          'Jarum pendek di angka 7 dan jarum panjang di angka 15',
+          'Jarum pendek di angka 12 dan jarum panjang di angka 7'
+        ],
+        correct: 1,
+        explanation: 'Pukul 07.15 ditunjukkan oleh jarum pendek di angka 7 (jam 7) dan jarum panjang di angka 3 (3 × 5 = 15 menit).'
+      },
+      {
+        q: '7. Edo melihat jarum pendek berada di antara angka 10 dan 11, sedangkan jarum panjang menunjuk tepat ke angka 6. Waktu yang dilihat Edo adalah...',
+        options: ['Pukul 10.06', 'Pukul 11.30', 'Pukul 10.30', 'Pukul 06.10'],
+        correct: 2,
+        explanation: 'Jarum pendek di antara 10 dan 11 menunjukkan pukul 10, dan jarum panjang di angka 6 menunjukkan 30 menit (pukul 10.30).'
+      },
+      {
+        q: '8. Layar jam digital di dinding ruang guru menunjukkan angka 12:45. Cara membaca tanda waktu tersebut yang paling tepat adalah...',
+        options: [
+          'Pukul dua belas lewat empat puluh lima menit',
+          'Pukul empat puluh lima lewat dua belas menit',
+          'Pukul dua belas lewat sembilan menit',
+          'Pukul satu lewat empat puluh lima menit'
+        ],
+        correct: 0,
+        explanation: 'Angka di depan tanda titik dua (12) menunjukkan jam, dan angka di belakangnya (45) menunjukkan menit.'
+      }
+    ];
+    let evalUserAnswers = {};
+
+    /**
+     * =========================================================================
+     * 2. HELPER GENERATOR SVG JAM ANALOG PRESISI
+     * =========================================================================
+     */
+    function buildAnalogClockSVG(hourVal, minuteVal, sizePx = 160) {
+      const cx = 100;
+      const cy = 100;
+      const r = 88;
+
+      // Sudut jarum menit: 6 derajat per menit
+      const minAngle = (minuteVal % 60) * 6;
+      // Sudut jarum jam: 30 derajat per jam + 0.5 derajat per menit
+      const hourAngle = ((hourVal % 12) * 30) + ((minuteVal % 60) * 0.5);
+
+      const minRad = (minAngle - 90) * (Math.PI / 180);
+      const hourRad = (hourAngle - 90) * (Math.PI / 180);
+
+      const minX = cx + 62 * Math.cos(minRad);
+      const minY = cy + 62 * Math.sin(minRad);
+
+      const hourX = cx + 42 * Math.cos(hourRad);
+      const hourY = cy + 42 * Math.sin(hourRad);
+
+      let ticksHtml = '';
+      for (let i = 0; i < 60; i++) {
+        const a = (i * 6 - 90) * (Math.PI / 180);
+        const isHourMark = i % 5 === 0;
+        const r1 = isHourMark ? 76 : 80;
+        const r2 = 84;
+        const x1 = cx + r1 * Math.cos(a);
+        const y1 = cy + r1 * Math.sin(a);
+        const x2 = cx + r2 * Math.cos(a);
+        const y2 = cy + r2 * Math.sin(a);
+        ticksHtml += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHourMark ? '#312e81' : '#94a3b8'}" stroke-width="${isHourMark ? '2.5' : '1'}" />`;
+      }
+
+      let numbersHtml = '';
+      for (let n = 1; n <= 12; n++) {
+        const a = (n * 30 - 90) * (Math.PI / 180);
+        const nx = cx + 64 * Math.cos(a);
+        const ny = cy + 64 * Math.sin(a) + 4;
+        numbersHtml += `<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="bold" font-family="Plus Jakarta Sans, sans-serif">${n}</text>`;
+      }
+
+      return `
+        <svg viewBox="0 0 200 200" width="${sizePx}" height="${sizePx}" class="mx-auto drop-shadow-sm">
+          <!-- Bingkai Luar Jam -->
+          <circle cx="${cx}" cy="${cy}" r="94" fill="#4f46e5" />
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#e0e7ff" stroke-width="2" />
+          ${ticksHtml}
+          ${numbersHtml}
+          <!-- Jarum Panjang (Menit - Biru Indigo) -->
+          <line x1="${cx}" y1="${cy}" x2="${minX.toFixed(1)}" y2="${minY.toFixed(1)}" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Jarum Pendek (Jam - Merah) -->
+          <line x1="${cx}" y1="${cy}" x2="${hourX.toFixed(1)}" y2="${hourY.toFixed(1)}" stroke="#e11d48" stroke-width="6.5" stroke-linecap="round" />
+          <!-- Poros Tengah -->
+          <circle cx="${cx}" cy="${cy}" r="6" fill="#1e293b" />
+          <circle cx="${cx}" cy="${cy}" r="2.5" fill="#fbbf24" />
+        </svg>
+      `;
+    }
+
+    function formatDigitalClock(h, m) {
+      const hh = String(h).padStart(2, '0');
+      const mm = String(m).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function describeTimeInIndonesian(h, m) {
+      const numWords = {
+        1: 'satu', 2: 'dua', 3: 'tiga', 4: 'empat', 5: 'lima', 6: 'enam',
+        7: 'tujuh', 8: 'delapan', 9: 'sembilan', 10: 'sepuluh', 11: 'sebelas', 12: 'dua belas'
+      };
+      const nextH = h === 12 ? 1 : h + 1;
+      if (m === 0) return `Pukul ${numWords[h]} tepat`;
+      if (m === 15) return `Pukul ${numWords[h]} lewat lima belas menit (seperempat)`;
+      if (m === 30) return `Pukul ${numWords[h]} lewat tiga puluh menit (setengah ${numWords[nextH]})`;
+      if (m === 45) return `Pukul ${numWords[h]} lewat empat puluh lima menit`;
+      return `Pukul ${numWords[h]} lewat ${m} menit`;
+    }
+
+    /**
+     * =========================================================================
+     * 3. DATABASE ENGINE (LocalStorage dengan Skema 5 Tabel Wajib)
+     * =========================================================================
+     */
+    function initDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initialDB = {
+            students: [],    // { id, nama, kelas, nomor_absen, created_at, last_login }
+            progress: [],    // { student_id, lesson_id, current_section, progress_percentage, materi_pct, aktivitas_pct, evaluasi_pct, status }
+            activities: [],  // { student_id, activity_name, score, attempts, completed_at }
+            evaluation: [],  // { student_id, score, correct_count, wrong_count, percentage, submitted_at }
+            reflection: []   // { student_id, understanding_level, response, submitted_at }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initialDB));
+          return initialDB;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error('Gagal memuat database:', e);
+        return { students: [], progress: [], activities: [], evaluation: [], reflection: [] };
+      }
+    }
+
+    function saveDatabase(db) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.error('Gagal menyimpan database:', e);
+      }
+    }
+
+    function formatTimestamp(isoString) {
+      if (!isoString) return '-';
+      const d = new Date(isoString);
+      return d.toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function getStudentRecord(studentId) {
+      const db = initDatabase();
+      const student = db.students.find(s => s.id === studentId);
+      const progress = db.progress.find(p => p.student_id === studentId && p.lesson_id === LESSON_ID);
+      const activities = db.activities.filter(a => a.student_id === studentId);
+      const evaluation = db.evaluation.find(e => e.student_id === studentId);
+      const reflection = db.reflection.find(r => r.student_id === studentId);
+      return { student, progress, activities, evaluation, reflection };
+    }
+
+    /**
+     * =========================================================================
+     * 4. EFEK SUARA INTERAKTIF (Web Audio API - Tanpa URL Eksternal)
+     * =========================================================================
+     */
+    function playTone(type = 'click') {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === 'error') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.setValueAtTime(220, now + 0.15);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(500, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir autoplay audio
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound-toggle');
+      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Efek suara diaktifkan' : 'Efek suara dimatikan', 'info');
+    }
+
+    /**
+     * =========================================================================
+     * 5. UI HELPERS: TOAST & CUSTOM MODAL
+     * =========================================================================
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const icons = { info: '💡', success: '✅', warning: '⚠️', error: '❗' };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium fade-in ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${icons[type] || '💡'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(title, htmlBody, footerHtml = null) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlBody;
+      if (footerHtml) {
+        document.getElementById('modal-footer').innerHTML = footerHtml;
+      } else {
+        document.getElementById('modal-footer').innerHTML = `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-mathindigo-600 hover:bg-mathindigo-700 text-white text-sm font-semibold">Tutup</button>
+        `;
+      }
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 6. LOGIN, NAVIGASI, & PENYIMPANAN PROGRESS OTOMATIS
+     * =========================================================================
+     */
+    function handleStudentLogin(event) {
+      event.preventDefault();
+      const namaInput = document.getElementById('login-nama').value.trim();
+      const kelasInput = document.getElementById('login-kelas').value;
+      const absenInput = parseInt(document.getElementById('login-absen').value, 10);
+
+      if (!namaInput || namaInput.length < 2) {
+        playTone('error');
+        showToast('Silakan tuliskan nama lengkapmu terlebih dahulu ya!', 'warning');
+        return;
+      }
+      if (isNaN(absenInput) || absenInput < 1 || absenInput > 50) {
+        playTone('error');
+        showToast('Nomor absen harus berupa angka antara 1 sampai 50.', 'warning');
+        return;
+      }
+
+      const db = initDatabase();
+      const now = new Date().toISOString();
+      let student = db.students.find(
+        s => s.nama.toLowerCase() === namaInput.toLowerCase() &&
+             s.kelas === kelasInput &&
+             Number(s.nomor_absen) === absenInput
+      );
+
+      let isReturning = false;
+      if (student) {
+        student.last_login = now;
+        isReturning = true;
+      } else {
+        student = {
+          id: 'STU-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          nama: namaInput,
+          kelas: kelasInput,
+          nomor_absen: absenInput,
+          created_at: now,
+          last_login: now
+        };
+        db.students.push(student);
+
+        db.progress.push({
+          student_id: student.id,
+          lesson_id: LESSON_ID,
+          current_section: 'welcome',
+          progress_percentage: 5,
+          materi_pct: 10,
+          aktivitas_pct: 0,
+          evaluasi_pct: 0,
+          status: 'Sedang Belajar'
+        });
+      }
+
+      saveDatabase(db);
+      activeStudentId = student.id;
+      localStorage.setItem('mpi_mat_active_student_id', activeStudentId);
+
+      // Reset state sementara sesi
+      guidedClockAnswers = {};
+      guidedHandAnswer = null;
+      appAnswers = { case1: null, case2: null, blank1: '', blank2: '' };
+      evalUserAnswers = {};
+
+      const prog = db.progress.find(p => p.student_id === student.id && p.lesson_id === LESSON_ID);
+      const targetStep = (isReturning && prog && prog.current_section) ? prog.current_section : 'welcome';
+
+      playTone('success');
+      showToast(
+        isReturning
+          ? `Selamat datang kembali, ${student.nama}! Melanjutkan progres belajar Matematika.`
+          : `Halo ${student.nama}! Ruang belajar Matematika siap digunakan.`,
+        'success'
+      );
+
+      navigateTo(targetStep);
+    }
+
+    function quickResumeStudent(studentId) {
+      const db = initDatabase();
+      const student = db.students.find(s => s.id === studentId);
+      if (!student) return;
+      student.last_login = new Date().toISOString();
+      saveDatabase(db);
+
+      activeStudentId = student.id;
+      localStorage.setItem('mpi_mat_active_student_id', activeStudentId);
+      const prog = db.progress.find(p => p.student_id === student.id && p.lesson_id === LESSON_ID);
+      playTone('success');
+      navigateTo(prog ? prog.current_section : 'welcome');
+    }
+
+    function logoutStudent() {
+      activeStudentId = null;
+      localStorage.removeItem('mpi_mat_active_student_id');
+      playTone('click');
+      navigateTo('login');
+      showToast('Kamu telah keluar dari sesi siswa.', 'info');
+    }
+
+    function updateProgressForStep(stepId) {
+      if (!activeStudentId) return;
+      const stepIdx = STUDENT_STEPS.findIndex(s => s.id === stepId);
+      if (stepIdx === -1) return;
+
+      const db = initDatabase();
+      let prog = db.progress.find(p => p.student_id === activeStudentId && p.lesson_id === LESSON_ID);
+      if (!prog) {
+        prog = {
+          student_id: activeStudentId,
+          lesson_id: LESSON_ID,
+          current_section: stepId,
+          progress_percentage: 0,
+          materi_pct: 0,
+          aktivitas_pct: 0,
+          evaluasi_pct: 0,
+          status: 'Sedang Belajar'
+        };
+        db.progress.push(prog);
+      }
+
+      prog.current_section = stepId;
+
+      const stepObj = STUDENT_STEPS[stepIdx];
+      if (stepObj.cat === 'materi') {
+        prog.materi_pct = Math.max(prog.materi_pct, stepObj.weight);
+      } else if (stepObj.cat === 'aktivitas') {
+        prog.materi_pct = 100;
+        prog.aktivitas_pct = Math.max(prog.aktivitas_pct, stepObj.weight);
+      } else if (stepObj.cat === 'evaluasi') {
+        prog.materi_pct = 100;
+        prog.aktivitas_pct = 100;
+        prog.evaluasi_pct = Math.max(prog.evaluasi_pct, stepObj.weight);
+      }
+
+      const overall = Math.round((prog.materi_pct * 0.35) + (prog.aktivitas_pct * 0.35) + (prog.evaluasi_pct * 0.30));
+      prog.progress_percentage = Math.max(prog.progress_percentage, overall);
+
+      if (stepId === 'completion' || prog.progress_percentage >= 100) {
+        prog.progress_percentage = 100;
+        prog.evaluasi_pct = 100;
+        prog.status = 'Selesai';
+      }
+
+      saveDatabase(db);
+      refreshHeaderProgressUI();
+    }
+
+    function saveActivityScore(activityName, score) {
+      if (!activeStudentId) return;
+      const db = initDatabase();
+      const now = new Date().toISOString();
+      let act = db.activities.find(a => a.student_id === activeStudentId && a.activity_name === activityName);
+      if (act) {
+        act.score = Math.max(act.score, score);
+        act.attempts += 1;
+        act.completed_at = now;
+      } else {
+        db.activities.push({
+          student_id: activeStudentId,
+          activity_name: activityName,
+          score: score,
+          attempts: 1,
+          completed_at: now
+        });
+      }
+      saveDatabase(db);
+    }
+
+    function navigateTo(viewId) {
+      currentView = viewId;
+
+      if (STUDENT_STEPS.some(s => s.id === viewId)) {
+        updateProgressForStep(viewId);
+      } else {
+        refreshHeaderProgressUI();
+      }
+
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goNextStep() {
+      const idx = STUDENT_STEPS.findIndex(s => s.id === currentView);
+      if (idx !== -1 && idx < STUDENT_STEPS.length - 1) {
+        playTone('click');
+        navigateTo(STUDENT_STEPS[idx + 1].id);
+      }
+    }
+
+    function goPrevStep() {
+      const idx = STUDENT_STEPS.findIndex(s => s.id === currentView);
+      if (idx > 0) {
+        playTone('click');
+        navigateTo(STUDENT_STEPS[idx - 1].id);
+      }
+    }
+
+    function refreshHeaderProgressUI() {
+      const badge = document.getElementById('active-student-badge');
+      const progressPanel = document.getElementById('student-progress-panel');
+
+      if (!activeStudentId || currentView === 'login' || currentView === 'dashboard') {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+        progressPanel.classList.add('hidden');
+        return;
+      }
+
+      const { student, progress } = getStudentRecord(activeStudentId);
+      if (!student || !progress) return;
+
+      badge.classList.remove('hidden');
+      badge.classList.add('flex');
+      document.getElementById('header-student-name').textContent = `${student.nama} (${student.kelas} • Absen ${student.nomor_absen})`;
+
+      progressPanel.classList.remove('hidden');
+      const stepIdx = STUDENT_STEPS.findIndex(s => s.id === currentView);
+      const stepObj = STUDENT_STEPS[stepIdx] || STUDENT_STEPS[0];
+
+      document.getElementById('step-indicator').textContent = `Tahap ${stepIdx + 1} dari ${STUDENT_STEPS.length}`;
+      document.getElementById('step-title-label').textContent = stepObj.label;
+      document.getElementById('total-progress-text').textContent = `${progress.progress_percentage}%`;
+
+      document.getElementById('prog-materi-val').textContent = `${progress.materi_pct}%`;
+      document.getElementById('prog-materi-bar').style.width = `${progress.materi_pct}%`;
+
+      document.getElementById('prog-aktivitas-val').textContent = `${progress.aktivitas_pct}%`;
+      document.getElementById('prog-aktivitas-bar').style.width = `${progress.aktivitas_pct}%`;
+
+      document.getElementById('prog-evaluasi-val').textContent = `${progress.evaluasi_pct}%`;
+      document.getElementById('prog-evaluasi-bar').style.width = `${progress.evaluasi_pct}%`;
+    }
+
+    /**
+     * =========================================================================
+     * 7. RENDERER HALAMAN UTAMA (12 TAHAPAN MPI MATEMATIKA)
+     * =========================================================================
+     */
+    function renderCurrentView() {
+      const container = document.getElementById('app-container');
+      switch (currentView) {
+        case 'login':       container.innerHTML = renderLoginPage(); break;
+        case 'welcome':     container.innerHTML = renderWelcomePage(); break;
+        case 'goals':       container.innerHTML = renderGoalsPage(); break;
+        case 'apersepsi':   container.innerHTML = renderApersepsiPage(); break;
+        case 'material':    container.innerHTML = renderMaterialPage(); break;
+        case 'interactive': container.innerHTML = renderInteractiveClockPage(); break;
+        case 'guided':      container.innerHTML = renderGuidedPracticePage(); break;
+        case 'application': container.innerHTML = renderApplicationPage(); break;
+        case 'assessment':  container.innerHTML = renderAssessmentPage(); break;
+        case 'reflection':  container.innerHTML = renderReflectionPage(); break;
+        case 'completion':  container.innerHTML = renderCompletionPage(); break;
+        case 'dashboard':   container.innerHTML = renderTeacherDashboard(); break;
+        default:            container.innerHTML = renderLoginPage();
+      }
+    }
+
+    function renderStepNavButtons(nextLabel = 'Selanjutnya →', nextDisabled = false, customNextAction = 'goNextStep()') {
+      const idx = STUDENT_STEPS.findIndex(s => s.id === currentView);
+      const hasBack = idx > 0;
+      return `
+        <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between gap-3">
+          ${hasBack
+            ? `<button type="button" onclick="goPrevStep()" class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition shadow-sm">
+                 ← Sebelumnya
+               </button>`
+            : `<div></div>`
+          }
+          <button type="button" onclick="${customNextAction}" ${nextDisabled ? 'disabled' : ''}
+            class="px-6 py-3 rounded-2xl font-display font-bold text-sm sm:text-base transition shadow-md ${
+              nextDisabled
+                ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                : 'bg-mathindigo-600 hover:bg-mathindigo-700 text-white hover:shadow-lg'
+            }">
+            ${nextLabel}
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 1: LOGIN SISWA
+     * -------------------------------------------------------------------------
+     */
+    function renderLoginPage() {
+      const db = initDatabase();
+      const recentStudents = db.students.slice(-3).reverse();
+
+      return `
+        <div class="max-w-4xl mx-auto fade-in">
+          <div class="grid md:grid-cols-12 gap-6 items-center">
+            <!-- Panel Kiri: Identitas Pembelajaran Matematika -->
+            <div class="md:col-span-6 bg-gradient-to-br from-mathindigo-600 via-mathindigo-700 to-violet-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-4">
+                <span>🏫</span>
+                <span>SDN 1 Wangunsari • Lembang</span>
+              </div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight mb-3">
+                Jagoan Waktu: Alat Ukur Waktu (Jam & Menit)
+              </h1>
+              <p class="text-mathindigo-100 text-sm leading-relaxed mb-5">
+                Selamat datang di Multimedia Pembelajaran Interaktif (MPI) Matematika Kelas III B! Ayo belajar membaca jam analog dan jam digital serta mengatur jadwal kegiatan sehari-hari dengan tepat.
+              </p>
+
+              <!-- Ilustrasi SVG Jam Analog & Digital -->
+              <div class="bg-white/10 rounded-2xl p-4 border border-white/15 mb-5 flex items-center justify-around">
+                <svg viewBox="0 0 110 110" class="w-24 h-24">
+                  <circle cx="55" cy="55" r="46" fill="#ffffff" stroke="#fbbf24" stroke-width="5"/>
+                  <text x="55" y="23" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold">12</text>
+                  <text x="90" y="59" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold">3</text>
+                  <text x="55" y="94" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold">6</text>
+                  <text x="20" y="59" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold">9</text>
+                  <!-- Jarum Panjang ke 12 -->
+                  <line x1="55" y1="55" x2="55" y2="27" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+                  <!-- Jarum Pendek ke 7 -->
+                  <line x1="55" y1="55" x2="39" y2="73" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round"/>
+                  <circle cx="55" cy="55" r="4" fill="#1e293b"/>
+                </svg>
+
+                <div class="text-center">
+                  <div class="px-4 py-2 rounded-xl bg-slate-900 text-amber-300 font-mono font-extrabold text-xl border border-white/20 shadow">
+                    07:00
+                  </div>
+                  <div class="text-[11px] text-mathindigo-100 font-semibold mt-1.5">Masuk Sekolah</div>
+                </div>
+              </div>
+
+              <div class="text-xs text-mathindigo-100 border-t border-white/15 pt-3 flex items-center justify-between">
+                <span>Senin, 11 Januari 2027</span>
+                <span class="font-semibold text-white">Fase B • Kelas III B</span>
+              </div>
+            </div>
+
+            <!-- Panel Kanan: Form Login Siswa -->
+            <div class="md:col-span-6 bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200">
+              <div class="mb-5">
+                <span class="text-xs font-bold uppercase tracking-wider text-mathindigo-600">Masuk Ruang Belajar</span>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">Login Siswa</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Isi identitasmu agar progres belajar dan simulasi jam tersimpan otomatis.</p>
+              </div>
+
+              <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                <div>
+                  <label for="login-nama" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Siswa</label>
+                  <input type="text" id="login-nama" required placeholder="Contoh: Alifia Khairunnisa"
+                    class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-mathindigo-600 focus:ring-4 focus:ring-mathindigo-100 outline-none text-sm transition" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="login-kelas" class="block text-xs font-bold text-slate-700 mb-1.5">Kelas</label>
+                    <select id="login-kelas" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-mathindigo-600 focus:ring-4 focus:ring-mathindigo-100 outline-none text-sm bg-white">
+                      <option value="III B" selected>III B</option>
+                      <option value="III A">III A</option>
+                      <option value="III C">III C</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="login-absen" class="block text-xs font-bold text-slate-700 mb-1.5">Nomor Absen</label>
+                    <input type="number" id="login-absen" min="1" max="50" required placeholder="1 - 40"
+                      class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-mathindigo-600 focus:ring-4 focus:ring-mathindigo-100 outline-none text-sm transition" />
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-mathindigo-600 hover:bg-mathindigo-700 text-white font-display font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                  <span>🕒</span>
+                  <span>Mulai Belajar Matematika</span>
+                </button>
+              </form>
+
+              ${recentStudents.length > 0 ? `
+                <div class="mt-6 pt-4 border-t border-slate-100">
+                  <p class="text-xs font-semibold text-slate-500 mb-2">Lanjutkan Sesi Sebelumnya:</p>
+                  <div class="space-y-2">
+                    ${recentStudents.map(st => {
+                      const p = db.progress.find(pr => pr.student_id === st.id);
+                      return `
+                        <button type="button" onclick="quickResumeStudent('${st.id}')"
+                          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-mathindigo-50 border border-slate-200 hover:border-mathindigo-300 text-left transition">
+                          <div>
+                            <div class="text-xs font-bold text-slate-800">${st.nama}</div>
+                            <div class="text-[11px] text-slate-500">Kelas ${st.kelas} • Absen ${st.nomor_absen}</div>
+                          </div>
+                          <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-mathindigo-600">
+                            ${p ? p.progress_percentage : 0}% →
+                          </span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 2: WELCOME PAGE
+     * -------------------------------------------------------------------------
+     */
+    function renderWelcomePage() {
+      const { student } = getStudentRecord(activeStudentId);
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border border-slate-200 fade-in">
+          <div class="flex flex-col md:flex-row items-center gap-6">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-mathindigo-600 to-amber-500 text-white flex items-center justify-center text-5xl shadow-lg shrink-0">
+              👋
+            </div>
+            <div class="text-center md:text-left flex-1">
+              <div class="inline-block px-3 py-1 rounded-full bg-mathindigo-50 text-mathindigo-700 border border-mathindigo-200 text-xs font-bold mb-2">
+                Hari Pertama Semester 2 • Senin, 11 Januari 2027
+              </div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900">
+                Welcome, ${student.nama}!
+              </h1>
+              <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                Selamat datang kembali di kelas <strong class="text-slate-800">Matematika Kelas ${student.kelas} (No. Absen ${student.nomor_absen})</strong>. Hari ini kita akan mengenal <strong>Alat Ukur Waktu Baku (Jam Analog & Jam Digital)</strong> serta belajar membaca tanda waktu <strong>Jam dan Menit</strong> dengan tepat.
+              </p>
+            </div>
+          </div>
+
+          <!-- Peta Alur Belajar Siswa -->
+          <div class="mt-8 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <h2 class="font-display font-bold text-sm uppercase tracking-wider text-slate-500 mb-4">
+              Peta Perjalanan Belajarmu Hari Ini:
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+                <div class="text-2xl mb-1">🕰️</div>
+                <div class="font-bold text-xs text-slate-800">1. Kenali Alat Ukur</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Jam Analog & Digital</div>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+                <div class="text-2xl mb-1">🎛️</div>
+                <div class="font-bold text-xs text-slate-800">2. Simulator Jam</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Putar Jarum Jam & Menit</div>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+                <div class="text-2xl mb-1">📅</div>
+                <div class="font-bold text-xs text-slate-800">3. Misi Jadwal Cerdas</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Waktu Kegiatan Sekolah</div>
+              </div>
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+                <div class="text-2xl mb-1">🏆</div>
+                <div class="font-bold text-xs text-slate-800">4. Evaluasi & Sertifikat</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Raih Lencana Jagoan Waktu</div>
+              </div>
+            </div>
+          </div>
+
+          ${renderStepNavButtons('Lihat Tujuan Belajar →')}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 3: LEARNING GOALS (TUJUAN PEMBELAJARAN)
+     * -------------------------------------------------------------------------
+     */
+    function renderGoalsPage() {
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <div class="max-w-2xl">
+            <span class="px-3 py-1 rounded-full bg-mathindigo-50 text-mathindigo-700 border border-mathindigo-200 text-xs font-bold">
+              Target Belajar Kita • TP 2.1 Matematika
+            </span>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2">
+              Apa yang Akan Kita Kuasai Hari Ini?
+            </h1>
+            <p class="text-sm text-slate-600 mt-1">
+              Setelah menyelesaikan seluruh aktivitas pada aplikasi ini, kamu diharapkan mampu:
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4 mt-6">
+            <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+              <div class="w-11 h-11 rounded-2xl bg-mathindigo-600 text-white flex items-center justify-center text-xl font-bold mb-3 shadow-sm">
+                1
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 mb-1.5">
+                Mengenal Alat Ukur Waktu Baku
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Membedakan fungsi jarum pendek (jam), jarum panjang (menit), dan tampilan angka pada jam analog maupun jam digital.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl font-bold mb-3 shadow-sm">
+                2
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 mb-1.5">
+                Membaca Tanda Waktu Jam & Menit
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Membaca dan menuliskan waktu tepat (<code>:00</code>), setengah jam (<code>:30</code>), dan kelipatan 5 menit (<code>:15</code>, <code>:45</code>).
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-bold mb-3 shadow-sm">
+                3
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 mb-1.5">
+                Mengatur Jadwal Sehari-hari
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Menghubungkan tanda waktu pada jam dengan jadwal kegiatan di rumah dan di SDN 1 Wangunsari agar disiplin waktu.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+            <span class="text-2xl">💡</span>
+            <p class="text-xs sm:text-sm text-slate-700">
+              <strong>Rahasia Cepat Membaca Jam:</strong> Ingat perkalian 5! Setiap angka pada jarum panjang bernilai <strong>5 menit</strong> (angka 1 = 5 menit, angka 3 = 15 menit, angka 6 = 30 menit).
+            </p>
+          </div>
+
+          ${renderStepNavButtons('Lanjut ke Apersepsi →')}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 4: APERSEPSI / PREVIOUS KNOWLEDGE REVIEW
+     * -------------------------------------------------------------------------
+     */
+    let apersepsiChoices = {};
+    function selectApersepsi(qKey, choice, isCorrect, feedbackText) {
+      apersepsiChoices[qKey] = { choice, isCorrect, feedbackText };
+      playTone(isCorrect ? 'success' : 'click');
+      renderCurrentView();
+    }
+
+    function renderApersepsiPage() {
+      const q1 = apersepsiChoices['q1'];
+      const q2 = apersepsiChoices['q2'];
+
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+            Pemanasan Pikiran • Kebiasaan Disiplin Waktu
+          </span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2">
+            Pukul Berapa Kamu Tiba di SDN 1 Wangunsari?
+          </h1>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Hari ini <strong>Senin, 11 Januari 2027</strong> adalah hari pertama masuk Semester 2! Agar tidak terlambat mengikuti upacara bendera di lapangan sekolah, kita perlu melihat jam. Mari coba jawab dua pertanyaan pemantik ini:
+          </p>
+
+          <div class="grid md:grid-cols-2 gap-5 mt-6">
+            <!-- Pemantik 1 -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-3xl mb-2">⏰</div>
+              <h3 class="font-display font-bold text-base text-slate-900 mb-1">
+                Pemantik 1: Mengenal Jarum Pendek & Panjang
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                Pada jam dinding ruang kelas III B terdapat jarum pendek dan jarum panjang. Jarum manakah yang menunjukkan angka <strong>JAM</strong>?
+              </p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button"
+                  onclick="selectApersepsi('q1', 'Jarum Pendek', true, 'Tepat sekali! Jarum pendek bergerak perlahan untuk menunjukkan angka JAM.')"
+                  class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                    q1 && q1.choice === 'Jarum Pendek' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white hover:bg-mathindigo-50 text-slate-700 border-slate-300'
+                  }">
+                  🔴 Jarum Pendek
+                </button>
+                <button type="button"
+                  onclick="selectApersepsi('q1', 'Jarum Panjang', false, 'Coba ingat lagi: jarum panjang menunjukkan MENIT, sedangkan yang menunjukkan JAM adalah jarum pendek!')"
+                  class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                    q1 && q1.choice === 'Jarum Panjang' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white hover:bg-mathindigo-50 text-slate-700 border-slate-300'
+                  }">
+                  🔵 Jarum Panjang
+                </button>
+              </div>
+              ${q1 ? `
+                <div class="mt-3 p-3 rounded-xl text-xs font-medium ${q1.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${q1.feedbackText}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Pemantik 2 -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-3xl mb-2">🏫</div>
+              <h3 class="font-display font-bold text-base text-slate-900 mb-1">
+                Pemantik 2: Tanda Waktu Pukul 07.00 Tepat
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                Bel masuk sekolah berbunyi pukul <strong>07.00</strong>. Di angka berapakah jarum panjang berada saat pukul 07.00 tepat?
+              </p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button"
+                  onclick="selectApersepsi('q2', 'Angka 12', true, 'Hebat! Jika jarum panjang menunjuk angka 12, artinya menitnya adalah 00 (tepat).')"
+                  class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                    q2 && q2.choice === 'Angka 12' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white hover:bg-mathindigo-50 text-slate-700 border-slate-300'
+                  }">
+                  ✅ Angka 12
+                </button>
+                <button type="button"
+                  onclick="selectApersepsi('q2', 'Angka 7', false, 'Angka 7 adalah tempat jarum pendek berada, sedangkan jarum panjang harus menunjuk ke atas di angka 12.')"
+                  class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                    q2 && q2.choice === 'Angka 7' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white hover:bg-mathindigo-50 text-slate-700 border-slate-300'
+                  }">
+                  ❌ Angka 7
+                </button>
+              </div>
+              ${q2 ? `
+                <div class="mt-3 p-3 rounded-xl text-xs font-medium ${q2.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${q2.feedbackText}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          ${renderStepNavButtons('Pelajari Materi Konsep →')}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 5: INTRODUCTION MATERIAL (KONSEP, CONTOH, ILUSTRASI, TABEL)
+     * -------------------------------------------------------------------------
+     */
+    function switchMaterialTab(idx) {
+      materialTab = idx;
+      playTone('click');
+      renderCurrentView();
+    }
+
+    function renderMaterialPage() {
+      const tabs = [
+        { title: '1. Jam Analog & Jam Digital', icon: '🕰️' },
+        { title: '2. Cara Membaca Menit (×5)', icon: '🔢' },
+        { title: '3. Jadwal Kegiatan Sehari-hari', icon: '📅' }
+      ];
+
+      let tabContent = '';
+
+      if (materialTab === 0) {
+        tabContent = `
+          <div class="space-y-5 fade-in">
+            <div class="p-5 rounded-2xl bg-mathindigo-50 border border-mathindigo-200">
+              <h3 class="font-display font-bold text-lg text-mathindigo-900 mb-2">Mengenal Alat Ukur Waktu Baku</h3>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                <li><strong>Satuan Waktu Baku:</strong> Jam, menit, dan detik adalah satuan waktu yang hasil pengukurannya selalu sama di mana saja.</li>
+                <li><strong>Jam Analog:</strong> Memiliki angka <strong>1 sampai 12</strong> melingkar serta jarum penunjuk (jarum pendek = <strong>jam</strong>, jarum panjang = <strong>menit</strong>, jarum tipis = <strong>detik</strong>).</li>
+                <li><strong>Jam Digital:</strong> Menampilkan waktu secara langsung berupa <strong>angka jam dan menit</strong> yang dipisahkan tanda titik dua (contoh: <code>07:15</code>).</li>
+              </ul>
+            </div>
+
+            <!-- Kartu Format Konsep - Contoh - Penjelasan -->
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-white border-2 border-rose-200 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">JAM ANALOG</span>
+                  <span class="text-xl">🕰️</span>
+                </div>
+                <div class="my-2">
+                  ${buildAnalogClockSVG(8, 0, 125)}
+                </div>
+                <div class="space-y-1 text-xs sm:text-sm text-slate-700 mt-2">
+                  <p><strong>Konsep:</strong> Membaca posisi jarum pendek dan jarum panjang pada lingkaran angka 1–12.</p>
+                  <p><strong>Contoh:</strong> Jarum pendek merah menunjuk angka <strong>8</strong>, jarum panjang biru menunjuk angka <strong>12</strong>.</p>
+                  <p><strong>Penjelasan:</strong> Waktu yang ditunjukkan adalah <strong>pukul 08.00 tepat</strong>.</p>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-white border-2 border-indigo-200 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">JAM DIGITAL</span>
+                    <span class="text-xl">⌚</span>
+                  </div>
+                  <div class="my-4 p-5 rounded-2xl bg-slate-900 text-center border-4 border-indigo-300 shadow-inner">
+                    <div class="font-mono font-extrabold text-3xl sm:text-4xl text-amber-300 tracking-widest">08:30</div>
+                    <div class="flex justify-center gap-6 text-[11px] text-slate-300 mt-1 font-semibold">
+                      <span>← Angka Jam</span>
+                      <span>Angka Menit →</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="space-y-1 text-xs sm:text-sm text-slate-700">
+                  <p><strong>Konsep:</strong> Dua angka di sebelah kiri menunjukkan <strong>jam</strong>, dua angka di sebelah kanan menunjukkan <strong>menit</strong>.</p>
+                  <p><strong>Contoh:</strong> Layar jam menunjukkan <code>08:30</code>.</p>
+                  <p><strong>Penjelasan:</strong> Dibaca <strong>pukul delapan lewat tiga puluh menit</strong> atau <strong>setengah sembilan</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (materialTab === 1) {
+        tabContent = `
+          <div class="space-y-5 fade-in">
+            <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+              <h3 class="font-display font-bold text-lg text-amber-900 mb-1">Cara Mudah Membaca Jarum Panjang (Menit)</h3>
+              <p class="text-xs sm:text-sm text-slate-700">
+                Dalam <strong>1 jam ada 60 menit</strong>. Ketika jarum panjang berpindah 1 angka pada jam analog, waktu bertambah <strong>5 menit</strong>. Perhatikan tabel patokan berikut:
+              </p>
+            </div>
+
+            <!-- Tabel Patokan Jarum Panjang -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-800 text-white">
+                    <th class="p-3.5 font-bold">Jarum Panjang di Angka</th>
+                    <th class="p-3.5 font-bold bg-mathindigo-700">Hitungan Menit</th>
+                    <th class="p-3.5 font-bold bg-amber-600">Penulisan Digital</th>
+                    <th class="p-3.5 font-bold">Sebutan Sehari-hari</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr>
+                    <td class="p-3.5 font-extrabold text-slate-900">Angka 12</td>
+                    <td class="p-3.5 text-slate-700">0 menit (awal putaran)</td>
+                    <td class="p-3.5 font-mono font-bold text-mathindigo-700">:00</td>
+                    <td class="p-3.5 text-slate-600">Waktu tepat (contoh: <code>07.00</code> = pukul tujuh tepat)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-extrabold text-slate-900">Angka 3</td>
+                    <td class="p-3.5 text-slate-700">3 × 5 = <strong>15 menit</strong></td>
+                    <td class="p-3.5 font-mono font-bold text-mathindigo-700">:15</td>
+                    <td class="p-3.5 text-slate-600">Lewat 15 menit / seperempat (contoh: <code>07.15</code>)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-extrabold text-slate-900">Angka 6</td>
+                    <td class="p-3.5 text-slate-700">6 × 5 = <strong>30 menit</strong></td>
+                    <td class="p-3.5 font-mono font-bold text-mathindigo-700">:30</td>
+                    <td class="p-3.5 text-slate-600">Lewat 30 menit / setengah (contoh: <code>07.30</code> = setengah delapan)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3.5 font-extrabold text-slate-900">Angka 9</td>
+                    <td class="p-3.5 text-slate-700">9 × 5 = <strong>45 menit</strong></td>
+                    <td class="p-3.5 font-mono font-bold text-mathindigo-700">:45</td>
+                    <td class="p-3.5 text-slate-600">Lewat 45 menit (contoh: <code>07.45</code>)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        tabContent = `
+          <div class="space-y-5 fade-in">
+            <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <h3 class="font-display font-bold text-lg text-emerald-900 mb-1">Contoh Jadwal Kegiatan Siswa SDN 1 Wangunsari</h3>
+              <p class="text-xs sm:text-sm text-slate-700">
+                Perhatikan bagaimana tanda waktu membantu kita mengikuti jadwal kegiatan hari Senin di sekolah dengan tertib:
+              </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="shrink-0">${buildAnalogClockSVG(6, 30, 86)}</div>
+                <div class="text-xs sm:text-sm">
+                  <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-mono font-bold text-xs">06.30 Pagi</span>
+                  <h4 class="font-bold text-slate-900 mt-1">Berangkat ke Sekolah</h4>
+                  <p class="text-slate-600 text-xs mt-0.5">Jarum pendek di antara 6 & 7, jarum panjang di angka 6.</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="shrink-0">${buildAnalogClockSVG(7, 15, 86)}</div>
+                <div class="text-xs sm:text-sm">
+                  <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-mono font-bold text-xs">07.15 Pagi</span>
+                  <h4 class="font-bold text-slate-900 mt-1">Upacara Bendera Senin</h4>
+                  <p class="text-slate-600 text-xs mt-0.5">Jarum pendek di angka 7, jarum panjang di angka 3 (15 menit).</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="shrink-0">${buildAnalogClockSVG(9, 30, 86)}</div>
+                <div class="text-xs sm:text-sm">
+                  <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-mono font-bold text-xs">09.30 Pagi</span>
+                  <h4 class="font-bold text-slate-900 mt-1">Istirahat & Makan Bekal</h4>
+                  <p class="text-slate-600 text-xs mt-0.5">Jarum pendek di antara 9 & 10, jarum panjang di angka 6.</p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="shrink-0">${buildAnalogClockSVG(12, 0, 86)}</div>
+                <div class="text-xs sm:text-sm">
+                  <span class="px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-800 font-mono font-bold text-xs">12.00 Siang</span>
+                  <h4 class="font-bold text-slate-900 mt-1">Pulang Sekolah</h4>
+                  <p class="text-slate-600 text-xs mt-0.5">Jarum pendek dan jarum panjang keduanya menunjuk angka 12.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-mathindigo-50 text-mathindigo-700 text-xs font-bold">Materi Inti</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
+                Alat Ukur Waktu: Jam & Menit
+              </h1>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">Klik setiap tab materi di bawah 👇</span>
+          </div>
+
+          <!-- Navigasi Sub-Materi -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6 bg-slate-100 p-2 rounded-2xl">
+            ${tabs.map((t, idx) => `
+              <button type="button" onclick="switchMaterialTab(${idx})"
+                class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${
+                  materialTab === idx
+                    ? 'bg-white text-mathindigo-700 shadow-sm border border-mathindigo-200'
+                    : 'text-slate-600 hover:text-slate-900'
+                }">
+                <span>${t.icon}</span>
+                <span>${t.title}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          ${tabContent}
+
+          ${renderStepNavButtons('Coba Simulator Jam Interaktif →')}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 6: INTERACTIVE CONTENT (SIMULATOR JAM ANALOG & DIGITAL)
+     * -------------------------------------------------------------------------
+     */
+    function adjustClockSim(deltaHours, deltaMinutes) {
+      let totalMinutes = (clockSim.hour % 12) * 60 + clockSim.minute + (deltaHours * 60) + deltaMinutes;
+      while (totalMinutes < 0) totalMinutes += 720;
+      totalMinutes = totalMinutes % 720;
+
+      const rawH = Math.floor(totalMinutes / 60);
+      clockSim.hour = rawH === 0 ? 12 : rawH;
+      clockSim.minute = totalMinutes % 60;
+
+      playTone('click');
+      renderCurrentView();
+    }
+
+    function setClockChallengeIndex(idx) {
+      clockSim.activeChallengeIdx = idx;
+      playTone('click');
+      renderCurrentView();
+    }
+
+    function checkClockChallenge() {
+      const ch = CLOCK_CHALLENGES[clockSim.activeChallengeIdx];
+      if (!ch) return;
+
+      const isMatch = (clockSim.hour === ch.targetHour) && (clockSim.minute === ch.targetMinute);
+      if (isMatch) {
+        clockSim.challengesSolved[clockSim.activeChallengeIdx] = true;
+        const solvedCount = clockSim.challengesSolved.filter(Boolean).length;
+        saveActivityScore('Simulator Jam Analog & Digital', Math.min(100, solvedCount * 34));
+        playTone('success');
+        showToast(`Benar! Jam menunjukkan ${formatDigitalClock(ch.targetHour, ch.targetMinute)} dengan tepat!`, 'success');
+      } else {
+        playTone('error');
+        showToast(`Belum tepat. Saat ini jam menunjukkan ${formatDigitalClock(clockSim.hour, clockSim.minute)}. Coba atur lagi!`, 'warning');
+      }
+      renderCurrentView();
+    }
+
+    function renderInteractiveClockPage() {
+      const ch = CLOCK_CHALLENGES[clockSim.activeChallengeIdx];
+      const digitalStr = formatDigitalClock(clockSim.hour, clockSim.minute);
+      const readingStr = describeTimeInIndonesian(clockSim.hour, clockSim.minute);
+
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Laboratorium Waktu Interaktif</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
+                Simulator Jam Analog & Jam Digital
+              </h1>
+            </div>
+            <div class="flex gap-1.5 text-xs">
+              ${CLOCK_CHALLENGES.map((item, i) => `
+                <button type="button" onclick="setClockChallengeIndex(${i})"
+                  class="px-3 py-1.5 rounded-xl font-bold border transition ${
+                    clockSim.activeChallengeIdx === i
+                      ? 'bg-mathindigo-600 text-white border-mathindigo-600'
+                      : clockSim.challengesSolved[i]
+                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      : 'bg-slate-100 text-slate-600 border-slate-200'
+                  }">
+                  ${clockSim.challengesSolved[i] ? '✅' : '🎯'} Misi ${i + 1}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 mb-5">
+            Gunakan tombol pengatur <strong>Jam</strong> dan <strong>Menit</strong> di bawah ini untuk memutar jarum jam analog dan melihat perubahan otomatis pada jam digital!
+          </p>
+
+          <div class="grid md:grid-cols-12 gap-6 items-center">
+            <!-- Panel Kiri: Jam Analog & Digital Live -->
+            <div class="md:col-span-5 bg-mathindigo-50/70 rounded-3xl p-5 border-2 border-mathindigo-200 text-center">
+              <div class="mb-3">
+                ${buildAnalogClockSVG(clockSim.hour, clockSim.minute, 185)}
+              </div>
+
+              <div class="flex items-center justify-center gap-3 text-[11px] font-bold mb-3">
+                <span class="flex items-center gap-1 text-rose-700"><span class="w-3 h-1.5 bg-rose-600 rounded inline-block"></span> Jarum Pendek (Jam)</span>
+                <span class="flex items-center gap-1 text-blue-700"><span class="w-3 h-1.5 bg-blue-600 rounded inline-block"></span> Jarum Panjang (Menit)</span>
+              </div>
+
+              <div class="bg-slate-900 text-amber-300 font-mono font-extrabold text-3xl py-2.5 px-5 rounded-2xl inline-block border-2 border-mathindigo-400 shadow">
+                ${digitalStr}
+              </div>
+              <div class="text-xs font-bold text-mathindigo-900 mt-2">
+                "${readingStr}"
+              </div>
+            </div>
+
+            <!-- Panel Kanan: Tombol Kontrol & Tantangan Misi -->
+            <div class="md:col-span-7 space-y-4">
+              <!-- Kontrol Putar Jarum -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+                  Kendali Putar Jarum Jam:
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <div class="text-xs font-bold text-rose-700 mb-1.5">Atur Jarum Pendek (Jam):</div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" onclick="adjustClockSim(-1, 0)"
+                        class="py-2.5 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold text-xs shadow-sm">
+                        - 1 Jam
+                      </button>
+                      <button type="button" onclick="adjustClockSim(1, 0)"
+                        class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm">
+                        + 1 Jam
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="text-xs font-bold text-blue-700 mb-1.5">Atur Jarum Panjang (Menit):</div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" onclick="adjustClockSim(0, -5)"
+                        class="py-2.5 px-3 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-300 font-bold text-xs shadow-sm">
+                        - 5 Menit
+                      </button>
+                      <button type="button" onclick="adjustClockSim(0, 5)"
+                        class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm">
+                        + 5 Menit
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-2.5 flex gap-2">
+                  <button type="button" onclick="adjustClockSim(0, 15)"
+                    class="flex-1 py-2 px-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs">
+                    + 15 Menit (Seperempat Jam)
+                  </button>
+                  <button type="button" onclick="adjustClockSim(0, 30)"
+                    class="flex-1 py-2 px-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs">
+                    + 30 Menit (Setengah Jam)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kartu Tantangan Misi Aktif -->
+              <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-amber-800 uppercase">${ch.title}</span>
+                  ${clockSim.challengesSolved[clockSim.activeChallengeIdx]
+                    ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Selesai ✅</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[11px] font-bold">Tantangan Aktif</span>'
+                  }
+                </div>
+                <p class="text-sm font-bold text-slate-900 mt-1">${ch.instruction}</p>
+                <p class="text-xs text-slate-600 mt-1"><strong>Petunjuk:</strong> ${ch.hint}</p>
+
+                <button type="button" onclick="checkClockChallenge()"
+                  class="mt-3.5 w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs sm:text-sm shadow transition">
+                  ✅ Periksa Posisi Jarum Jamku!
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${renderStepNavButtons('Lanjut ke Latihan Terbimbing →')}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 7: GUIDED PRACTICE (LATIHAN TERBIMBING DENGAN UMPAN BALIK PENJELAS)
+     * -------------------------------------------------------------------------
+     */
+    function answerGuidedClock(itemId, chosenOpt) {
+      const item = GUIDED_CLOCK_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      const isCorrect = item.answer === chosenOpt;
+      guidedClockAnswers[itemId] = { chosenOpt, isCorrect };
+      playTone(isCorrect ? 'success' : 'error');
+      updateGuidedMathScoreAndSave();
+      renderCurrentView();
+    }
+
+    function answerGuidedHand(choiceIdx) {
+      guidedHandAnswer = choiceIdx;
+      const isCorrect = choiceIdx === 1;
+      playTone(isCorrect ? 'success' : 'error');
+      updateGuidedMathScoreAndSave();
+      renderCurrentView();
+    }
+
+    function updateGuidedMathScoreAndSave() {
+      let correct = 0;
+      GUIDED_CLOCK_ITEMS.forEach(item => {
+        if (guidedClockAnswers[item.id] && guidedClockAnswers[item.id].isCorrect) correct += 1;
+      });
+      if (guidedHandAnswer === 1) correct += 1;
+      const pct = Math.round((correct / 5) * 100);
+      saveActivityScore('Latihan Terbimbing Membaca Jam', pct);
+    }
+
+    function renderGuidedPracticePage() {
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <span class="px-3 py-1 rounded-full bg-mathindigo-50 text-mathindigo-700 text-xs font-bold">Latihan Terbimbing</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
+            Membaca Jam Analog & Menghitung Menit
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Amati posisi jarum pendek (merah) dan jarum panjang (biru) pada setiap gambar jam, lalu pilih penulisan waktu yang tepat!
+          </p>
+
+          <!-- Bagian A: 4 Kartu Membaca Jam Analog -->
+          <div class="mt-6">
+            <h2 class="font-display font-bold text-base text-slate-800 mb-3">
+              Bagian A: Pasangkan Gambar Jam dengan Penulisan Digitalnya!
+            </h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              ${GUIDED_CLOCK_ITEMS.map(item => {
+                const ans = guidedClockAnswers[item.id];
+                return `
+                  <div class="p-4 rounded-2xl border transition ${
+                    ans
+                      ? (ans.isCorrect ? 'bg-emerald-50/60 border-emerald-300' : 'bg-rose-50/60 border-rose-300')
+                      : 'bg-slate-50 border-slate-200'
+                  }">
+                    <div class="flex items-center gap-4 mb-3">
+                      <div class="shrink-0">${buildAnalogClockSVG(item.hour, item.minute, 100)}</div>
+                      <div>
+                        <span class="text-[11px] font-bold uppercase text-mathindigo-600">Jadwal Kegiatan:</span>
+                        <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${item.activity}</p>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                      ${item.options.map(opt => `
+                        <button type="button" onclick="answerGuidedClock('${item.id}', '${opt}')"
+                          class="py-2.5 px-3 rounded-xl font-mono font-extrabold text-sm border transition ${
+                            ans && ans.chosenOpt === opt
+                              ? (ans.isCorrect ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600')
+                              : 'bg-white hover:bg-mathindigo-50 text-slate-800 border-slate-300'
+                          }">
+                          🕒 Pukul ${opt}
+                        </button>
+                      `).join('')}
+                    </div>
+
+                    ${ans ? `
+                      <div class="mt-3 p-2.5 rounded-xl text-xs leading-relaxed ${
+                        ans.isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'
+                      }">
+                        <strong>${ans.isCorrect ? 'Benar!' : 'Coba lagi!'}</strong>
+                        ${ans.isCorrect
+                          ? `Karena ${item.reason}`
+                          : `Perhatikan posisi kedua jarum: ${item.reason}`
+                        }
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Bagian B: Analisis Kelipatan 5 Menit -->
+          <div class="mt-7 p-5 rounded-2xl bg-amber-50/80 border border-amber-200">
+            <h2 class="font-display font-bold text-base text-slate-900 mb-1">
+              Bagian B: Menghitung Nilai Menit pada Jarum Panjang
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-700 mb-3">
+              Jika jarum pendek menunjuk angka <strong>8</strong> dan jarum panjang menunjuk tepat ke angka <strong>5</strong>, pukul berapakah yang ditunjukkan jam tersebut?
+            </p>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="answerGuidedHand(0)"
+                class="p-3 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${
+                  guidedHandAnswer === 0 ? 'bg-rose-600 text-white border-rose-600' : 'bg-white hover:bg-amber-100/60 text-slate-800 border-amber-300'
+                }">
+                A. Pukul 08.05 (karena jarum panjang di angka 5)
+              </button>
+              <button type="button" onclick="answerGuidedHand(1)"
+                class="p-3 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${
+                  guidedHandAnswer === 1 ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white hover:bg-amber-100/60 text-slate-800 border-amber-300'
+                }">
+                B. Pukul 08.25 (karena 5 × 5 menit = 25 menit)
+              </button>
+            </div>
+            ${guidedHandAnswer !== null ? `
+              <div class="mt-3 p-3 rounded-xl text-xs leading-relaxed ${
+                guidedHandAnswer === 1 ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'
+              }">
+                ${guidedHandAnswer === 1
+                  ? '<strong>Benar!</strong> Karena setiap langkah satu angka pada jarum panjang bernilai 5 menit, sehingga angka 5 berarti 5 × 5 = 25 menit (pukul 08.25).'
+                  : '<strong>Coba lagi!</strong> Perhatikan nilai jarum panjang: angka pada jam harus dikalikan 5 untuk mengetahui menitnya (5 × 5 = 25 menit).'
+                }
+              </div>
+            ` : ''}
+          </div>
+
+          ${renderStepNavButtons('Lanjut ke Misi Pengatur Jadwal →')}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 8: APPLICATION ACTIVITY (MISI PENGATUR JADWAL CERDAS WANGUNSARI)
+     * -------------------------------------------------------------------------
+     */
+    function setAppChoice(field, val) {
+      appAnswers[field] = val;
+      playTone('click');
+      updateApplicationMathScoreAndSave();
+      renderCurrentView();
+    }
+
+    function updateApplicationMathScoreAndSave() {
+      let scorePoints = 0;
+      if (appAnswers.case1 === '06.45') scorePoints += 35;
+      if (appAnswers.case2 === '10.30') scorePoints += 35;
+      if (appAnswers.blank1 === 'pendek') scorePoints += 15;
+      if (appAnswers.blank2 === '5 menit') scorePoints += 15;
+      saveActivityScore('Misi Pengatur Jadwal Cerdas', scorePoints);
+    }
+
+    function renderApplicationPage() {
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-3 py-1 rounded-full bg-mathindigo-100 text-mathindigo-800 text-xs font-bold">Penerapan Dunia Nyata</span>
+          </div>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
+            Misi Pengatur Jadwal Cerdas Kelas III B 📅
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Gunakan kemampuan membaca jam dan menghitung menit untuk menyelesaikan 3 masalah jadwal kegiatan sehari-hari berikut!
+          </p>
+
+          <div class="space-y-6 mt-6">
+            <!-- Misi 1: Pemecahan Masalah Perjalanan ke Sekolah -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-mathindigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                <h3 class="font-display font-bold text-base text-slate-900">Perjalanan Pagi Menuju SDN 1 Wangunsari</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 mb-3">
+                Budi berangkat berjalan kaki dari rumah pada pukul <strong>06.30</strong>. Perjalanan dari rumah Budi menuju gerbang SDN 1 Wangunsari membutuhkan waktu <strong>15 menit</strong>. Pukul berapakah Budi tiba di sekolah?
+              </p>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="setAppChoice('case1', '06.45')"
+                  class="p-3.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${
+                    appAnswers.case1 === '06.45' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white hover:bg-mathindigo-50 border-slate-300'
+                  }">
+                  Pukul 06.45 (jarum panjang berpindah dari angka 6 ke angka 9)
+                </button>
+                <button type="button" onclick="setAppChoice('case1', '07.30')"
+                  class="p-3.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${
+                    appAnswers.case1 === '07.30' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white hover:bg-mathindigo-50 border-slate-300'
+                  }">
+                  Pukul 07.30 (bertambah 1 jam penuh dari pukul 06.30)
+                </button>
+              </div>
+              ${appAnswers.case1 ? `
+                <div class="mt-3 p-3 rounded-xl text-xs ${appAnswers.case1 === '06.45' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                  ${appAnswers.case1 === '06.45'
+                    ? '<strong>Tepat Sekali!</strong> Karena 30 menit + 15 menit = 45 menit, sehingga Budi tiba pukul 06.45 (15 menit sebelum bel masuk pukul 07.00).'
+                    : '<strong>Coba hitung lagi!</strong> Waktu perjalanan hanya 15 menit (30 + 15 = 45 menit), bukan 60 menit.'
+                  }
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Misi 2: Pengambilan Keputusan Jadwal Belajar -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-mathindigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                <h3 class="font-display font-bold text-base text-slate-900">Menentukan Waktu Selesai Belajar Kelompok</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 mb-3">
+                Kelompok Lani mulai mengerjakan tugas Matematika pada pukul <strong>10.00</strong>. Pak Iman Ridwan memberikan waktu selama <strong>30 menit</strong> (setengah jam). Pukul berapakah tugas tersebut harus dikumpulkan?
+              </p>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="setAppChoice('case2', '10.03')"
+                  class="p-3.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${
+                    appAnswers.case2 === '10.03' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white hover:bg-mathindigo-50 border-slate-300'
+                  }">
+                  Pukul 10.03 (karena 30 menit ditulis 03)
+                </button>
+                <button type="button" onclick="setAppChoice('case2', '10.30')"
+                  class="p-3.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition ${
+                    appAnswers.case2 === '10.30' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white hover:bg-mathindigo-50 border-slate-300'
+                  }">
+                  Pukul 10.30 (jarum panjang berada tepat di angka 6)
+                </button>
+              </div>
+              ${appAnswers.case2 ? `
+                <div class="mt-3 p-3 rounded-xl text-xs ${appAnswers.case2 === '10.30' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                  ${appAnswers.case2 === '10.30'
+                    ? '<strong>Benar!</strong> Karena 30 menit setelah pukul 10.00 adalah pukul 10.30 (setengah sebelas).'
+                    : '<strong>Kurang tepat!</strong> Tiga puluh menit ditulis 30 di belakang tanda titik, sehingga menjadi pukul 10.30.'
+                  }
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Misi 3: Melengkapi Aturan Membaca Jam -->
+            <div class="p-5 rounded-2xl bg-mathindigo-50/70 border border-mathindigo-200">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-7 h-7 rounded-lg bg-mathindigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                <h3 class="font-display font-bold text-base text-slate-900">Lengkapi Aturan Membaca Jam Analog</h3>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-800 leading-loose bg-white p-4 rounded-xl border border-mathindigo-200">
+                "Pada jam analog, jarum yang berukuran lebih
+                <select onchange="setAppChoice('blank1', this.value)" class="mx-1 px-2.5 py-1 rounded-lg border-2 border-mathindigo-400 font-bold text-mathindigo-800 bg-mathindigo-50">
+                  <option value="">-- pilih kata --</option>
+                  <option value="pendek" ${appAnswers.blank1 === 'pendek' ? 'selected' : ''}>pendek</option>
+                  <option value="panjang" ${appAnswers.blank1 === 'panjang' ? 'selected' : ''}>panjang</option>
+                </select>
+                menunjukkan satuan jam, sedangkan setiap perpindahan satu angka pada jarum menit bernilai
+                <select onchange="setAppChoice('blank2', this.value)" class="mx-1 px-2.5 py-1 rounded-lg border-2 border-mathindigo-400 font-bold text-mathindigo-800 bg-mathindigo-50">
+                  <option value="">-- pilih kata --</option>
+                  <option value="5 menit" ${appAnswers.blank2 === '5 menit' ? 'selected' : ''}>5 menit</option>
+                  <option value="1 menit" ${appAnswers.blank2 === '1 menit' ? 'selected' : ''}>1 menit</option>
+                </select>."
+              </div>
+              ${(appAnswers.blank1 && appAnswers.blank2) ? `
+                <div class="mt-3 p-3 rounded-xl text-xs font-medium ${
+                  (appAnswers.blank1 === 'pendek' && appAnswers.blank2 === '5 menit')
+                    ? 'bg-emerald-100 text-emerald-900'
+                    : 'bg-amber-100 text-amber-900'
+                }">
+                  ${(appAnswers.blank1 === 'pendek' && appAnswers.blank2 === '5 menit')
+                    ? '<strong>Sempurna!</strong> Aturan membaca jam analogmu sudah tepat 100% dan siap menuju Evaluasi Akhir.'
+                    : '<strong>Periksa kembali pilihan katamu:</strong> Jarum yang lebih <em>pendek</em> menunjukkan jam, dan setiap angka pada jarum menit bernilai <em>5 menit</em>.'
+                  }
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          ${renderStepNavButtons('Masuk ke Evaluasi Akhir →')}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 9: ASSESSMENT (EVALUASI AKHIR)
+     * -------------------------------------------------------------------------
+     */
+    function selectEvaluationOption(qIndex, optIndex) {
+      evalUserAnswers[qIndex] = optIndex;
+      playTone('click');
+      renderCurrentView();
+    }
+
+    function submitEvaluation() {
+      const totalQ = EVALUATION_QUESTIONS.length;
+      const answeredCount = Object.keys(evalUserAnswers).length;
+      if (answeredCount < totalQ) {
+        playTone('error');
+        showToast(`Masih ada ${totalQ - answeredCount} soal yang belum kamu pilih jawabannya.`, 'warning');
+        return;
+      }
+
+      let correctCount = 0;
+      EVALUATION_QUESTIONS.forEach((item, idx) => {
+        if (evalUserAnswers[idx] === item.correct) correctCount += 1;
+      });
+      const wrongCount = totalQ - correctCount;
+      const percentage = Math.round((correctCount / totalQ) * 100);
+
+      const db = initDatabase();
+      const now = new Date().toISOString();
+      const existingIdx = db.evaluation.findIndex(e => e.student_id === activeStudentId);
+      const evalRecord = {
+        student_id: activeStudentId,
+        score: percentage,
+        correct_count: correctCount,
+        wrong_count: wrongCount,
+        percentage: percentage,
+        submitted_at: now
+      };
+
+      if (existingIdx !== -1) {
+        db.evaluation[existingIdx] = evalRecord;
+      } else {
+        db.evaluation.push(evalRecord);
+      }
+
+      const prog = db.progress.find(p => p.student_id === activeStudentId && p.lesson_id === LESSON_ID);
+      if (prog) {
+        prog.evaluasi_pct = 85;
+        prog.progress_percentage = Math.max(prog.progress_percentage, 90);
+      }
+      saveDatabase(db);
+
+      playTone('success');
+      showToast(`Evaluasi berhasil dikirim! Nilaimu: ${percentage}`, 'success');
+      renderCurrentView();
+    }
+
+    function renderAssessmentPage() {
+      const { evaluation } = getStudentRecord(activeStudentId);
+      const totalQ = EVALUATION_QUESTIONS.length;
+      const answeredCount = Object.keys(evalUserAnswers).length;
+
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Evaluasi Akhir • TP 2.1 Matematika</span>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
+                Uji Pemahaman Alat Ukur Waktu (Jam & Menit)
+              </h1>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+              Terjawab: ${answeredCount} / ${totalQ} Soal
+            </div>
+          </div>
+
+          ${evaluation ? `
+            <div class="mb-6 p-6 rounded-3xl bg-gradient-to-r from-mathindigo-50 to-emerald-50 border-2 border-mathindigo-300 shadow-sm">
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <span class="px-3 py-1 rounded-full bg-mathindigo-600 text-white text-xs font-bold">
+                    Status: Evaluasi Selesai (${evaluation.percentage >= 70 ? 'Tuntas Sangat Baik 🌟' : 'Tuntas / Perlu Latihan Membaca Jam 💪'})
+                  </span>
+                  <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-2">
+                    Hasil Evaluasi Belajarmu Tersimpan!
+                  </h2>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                    Kamu menjawab <strong>${evaluation.correct_count} soal benar</strong> dan <strong>${evaluation.wrong_count} soal salah</strong> dari total ${totalQ} soal.
+                  </p>
+                </div>
+                <div class="bg-white px-6 py-4 rounded-2xl border border-mathindigo-200 text-center shadow-sm shrink-0">
+                  <div class="text-xs font-bold text-slate-400 uppercase">Skor Akhir</div>
+                  <div class="font-display font-extrabold text-3xl text-mathindigo-600">${evaluation.score}</div>
+                  <div class="text-xs font-semibold text-slate-600">Persentase: ${evaluation.percentage}%</div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Daftar Soal Evaluasi -->
+          <div class="space-y-5">
+            ${EVALUATION_QUESTIONS.map((item, qIdx) => {
+              const chosen = evalUserAnswers[qIdx];
+              return `
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <p class="font-semibold text-sm sm:text-base text-slate-900 mb-3 leading-relaxed">${item.q}</p>
+                  <div class="grid sm:grid-cols-2 gap-2.5">
+                    ${item.options.map((opt, oIdx) => {
+                      const isSelected = chosen === oIdx;
+                      let btnStyle = 'bg-white hover:bg-mathindigo-50 text-slate-700 border-slate-300';
+                      if (evaluation) {
+                        if (oIdx === item.correct) {
+                          btnStyle = 'bg-emerald-600 text-white border-emerald-600';
+                        } else if (isSelected && oIdx !== item.correct) {
+                          btnStyle = 'bg-rose-600 text-white border-rose-600';
+                        }
+                      } else if (isSelected) {
+                        btnStyle = 'bg-mathindigo-600 text-white border-mathindigo-600 shadow-sm';
+                      }
+
+                      return `
+                        <button type="button" ${evaluation ? 'disabled' : `onclick="selectEvaluationOption(${qIdx}, ${oIdx})"`}
+                          class="p-3 rounded-xl border text-left text-xs sm:text-sm font-medium transition flex items-center gap-2.5 ${btnStyle}">
+                          <span class="w-6 h-6 rounded-lg bg-black/10 flex items-center justify-center text-xs font-bold shrink-0">
+                            ${['A', 'B', 'C', 'D'][oIdx]}
+                          </span>
+                          <span>${opt}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${evaluation ? `
+                    <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
+                      <strong>Pembahasan:</strong> ${item.explanation}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${!evaluation ? `
+            <div class="mt-6 flex justify-end">
+              <button type="button" onclick="submitEvaluation()"
+                class="px-7 py-3.5 rounded-2xl bg-mathindigo-600 hover:bg-mathindigo-700 text-white font-display font-bold text-sm sm:text-base shadow-lg transition">
+                ✅ Kirim Jawaban Evaluasi
+              </button>
+            </div>
+          ` : ''}
+
+          ${renderStepNavButtons('Lanjut ke Refleksi Diri →', !evaluation)}
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 10: REFLECTION (REFLEKSI PEMBELAJARAN)
+     * -------------------------------------------------------------------------
+     */
+    let selectedReflectionLevel = '';
+    function setReflectionLevel(lvl) {
+      selectedReflectionLevel = lvl;
+      playTone('click');
+      renderCurrentView();
+    }
+
+    function appendReflectionChip(phrase) {
+      const box = document.getElementById('reflection-text-input');
+      if (!box) return;
+      box.value = box.value ? `${box.value} ${phrase}` : phrase;
+      box.focus();
+    }
+
+    function saveReflectionAndFinish() {
+      const textVal = (document.getElementById('reflection-text-input')?.value || '').trim();
+      if (!selectedReflectionLevel) {
+        playTone('error');
+        showToast('Pilih salah satu tingkat pemahaman belajarmu hari ini ya!', 'warning');
+        return;
+      }
+      if (!textVal) {
+        playTone('error');
+        showToast('Tuliskan satu hal penting yang kamu pelajari hari ini.', 'warning');
+        return;
+      }
+
+      const db = initDatabase();
+      const now = new Date().toISOString();
+      const idx = db.reflection.findIndex(r => r.student_id === activeStudentId);
+      const record = {
+        student_id: activeStudentId,
+        understanding_level: selectedReflectionLevel,
+        response: textVal,
+        submitted_at: now
+      };
+      if (idx !== -1) db.reflection[idx] = record;
+      else db.reflection.push(record);
+
+      saveDatabase(db);
+      playTone('success');
+      showToast('Refleksimu berhasil disimpan! Selamat menuntaskan pelajaran Matematika.', 'success');
+      navigateTo('completion');
+    }
+
+    function renderReflectionPage() {
+      const { reflection } = getStudentRecord(activeStudentId);
+      if (reflection && !selectedReflectionLevel) {
+        selectedReflectionLevel = reflection.understanding_level;
+      }
+
+      const levels = [
+        { text: 'Saya memahami konsep utama.', icon: '🌟' },
+        { text: 'Saya dapat menerapkan konsep.', icon: '🚀' },
+        { text: 'Saya masih membutuhkan latihan.', icon: '🌱' }
+      ];
+
+      return `
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 fade-in">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Refleksi Diri</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
+            Apa yang Kamu Pelajari Hari Ini?
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Ceritakan pemahamanmu agar Pak Iman Ridwan mengetahui kesiapanmu membaca alat ukur waktu.
+          </p>
+
+          <div class="mt-6 space-y-3">
+            <label class="block text-xs sm:text-sm font-bold text-slate-800">
+              1. Pilih pernyataan yang paling sesuai dengan dirimu saat ini:
+            </label>
+            <div class="grid sm:grid-cols-3 gap-3">
+              ${levels.map(l => `
+                <button type="button" onclick="setReflectionLevel('${l.text}')"
+                  class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 ${
+                    selectedReflectionLevel === l.text
+                      ? 'bg-mathindigo-50 border-mathindigo-600 text-mathindigo-900 shadow-sm'
+                      : 'bg-slate-50 border-slate-200 hover:bg-white text-slate-700'
+                  }">
+                  <span class="text-2xl">${l.icon}</span>
+                  <span class="text-xs sm:text-sm font-bold">${l.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <label for="reflection-text-input" class="block text-xs sm:text-sm font-bold text-slate-800 mb-2">
+              2. Satu hal penting yang saya pelajari adalah...
+            </label>
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              <button type="button" onclick="appendReflectionChip('Jarum pendek menunjukkan jam dan jarum panjang menunjukkan menit dengan kelipatan 5.')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-mathindigo-100 text-[11px] font-medium text-slate-700 transition">
+                + Jarum jam & menit
+              </button>
+              <button type="button" onclick="appendReflectionChip('Saya bisa membaca jam analog dan jam digital untuk mengatur jadwal kegiatan sehari-hari.')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-mathindigo-100 text-[11px] font-medium text-slate-700 transition">
+                + Mengatur jadwal kegiatan
+              </button>
+            </div>
+            <textarea id="reflection-text-input" rows="3"
+              placeholder="Tuliskan kalimat refleksimu sendiri di sini..."
+              class="w-full p-4 rounded-2xl border border-slate-300 focus:border-mathindigo-600 focus:ring-4 focus:ring-mathindigo-100 outline-none text-sm">${reflection ? reflection.response : ''}</textarea>
+          </div>
+
+          <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between gap-3">
+            <button type="button" onclick="goPrevStep()"
+              class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition">
+              ← Sebelumnya
+            </button>
+            <button type="button" onclick="saveReflectionAndFinish()"
+              class="px-6 py-3 rounded-2xl bg-mathindigo-600 hover:bg-mathindigo-700 text-white font-display font-bold text-sm sm:text-base shadow-md transition">
+              🎓 Simpan Refleksi & Lihat Sertifikat
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 11: COMPLETION PAGE (SERTIFIKAT & REKAP HASIL BELAJAR)
+     * -------------------------------------------------------------------------
+     */
+    function renderCompletionPage() {
+      const { student, evaluation, reflection, activities } = getStudentRecord(activeStudentId);
+      const evalScore = evaluation ? evaluation.score : 0;
+
+      return `
+        <div class="fade-in space-y-6">
+          <div id="certificate-area" class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-mathindigo-500 text-center relative overflow-hidden">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-3">
+              <span>🏆</span>
+              <span>Sertifikat Jagoan Waktu</span>
+            </div>
+
+            <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900">
+              Selamat, ${student.nama}!
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Kelas ${student.kelas} • Nomor Absen ${student.nomor_absen} • SDN 1 Wangunsari, Lembang
+            </p>
+
+            <p class="max-w-xl mx-auto text-sm sm:text-base text-slate-700 mt-4 leading-relaxed">
+              Telah berhasil menuntaskan Multimedia Pembelajaran Interaktif (MPI) <strong>Matematika Fase B</strong> pada materi <strong>Alat Ukur Waktu Baku (Jam Analog & Digital serta Satuan Jam dan Menit)</strong> pada tanggal <strong>Senin, 11 Januari 2027</strong>.
+            </p>
+
+            <!-- Ringkasan Capaian -->
+            <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto my-6">
+              <div class="p-3.5 rounded-2xl bg-mathindigo-50 border border-mathindigo-200">
+                <div class="text-[11px] font-bold text-slate-500">Progress</div>
+                <div class="font-display font-extrabold text-xl text-mathindigo-700">100%</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[11px] font-bold text-slate-500">Nilai Evaluasi</div>
+                <div class="font-display font-extrabold text-xl text-emerald-700">${evalScore}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-bold text-slate-500">Aktivitas</div>
+                <div class="font-display font-extrabold text-xl text-amber-700">${activities.length} Misi</div>
+              </div>
+            </div>
+
+            ${reflection ? `
+              <div class="max-w-lg mx-auto p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs sm:text-sm mb-5">
+                <div class="font-bold text-slate-700 mb-1">Catatan Refleksimu:</div>
+                <p class="italic text-slate-600">"${reflection.response}"</p>
+              </div>
+            ` : ''}
+
+            <div class="text-xs text-slate-500 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 max-w-lg mx-auto">
+              <span>Dibuat dan dikembangkan oleh <strong>Pak Iman Ridwan</strong></span>
+              <span class="text-emerald-700 font-bold">Status: TUNTAS & TERSIMPAN</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <button type="button" onclick="goPrevStep()"
+              class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm">
+              ← Kembali ke Refleksi
+            </button>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="window.print()"
+                class="px-5 py-3 rounded-2xl bg-mathindigo-600 hover:bg-mathindigo-700 text-white font-bold text-sm shadow-md">
+                🖨️ Cetak / Simpan PDF Sertifikat
+              </button>
+              <button type="button" onclick="logoutStudent()"
+                class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-md">
+                Selesai & Ganti Siswa
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * HALAMAN 12: TEACHER DASHBOARD (DATA AKTUAL REAL-TIME & EXPORT CSV)
+     * -------------------------------------------------------------------------
+     */
+    let dashSearch = '';
+    let dashFilterKelas = 'ALL';
+    let dashFilterStatus = 'ALL';
+
+    function openTeacherDashboard() {
+      playTone('click');
+      navigateTo('dashboard');
+    }
+
+    function updateDashFilter(type, value) {
+      if (type === 'search') dashSearch = value;
+      if (type === 'kelas') dashFilterKelas = value;
+      if (type === 'status') dashFilterStatus = value;
+      renderCurrentView();
+    }
+
+    function refreshDashboardData() {
+      playTone('success');
+      showToast('Data aktual siswa Matematika berhasil diperbarui!', 'success');
+      renderCurrentView();
+    }
+
+    function viewStudentDetailModal(studentId) {
+      const { student, progress, activities, evaluation, reflection } = getStudentRecord(studentId);
+      if (!student) return;
+
+      const html = `
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-base">${student.nama}</div>
+            <div class="text-xs text-slate-500">Kelas ${student.kelas} • No. Absen ${student.nomor_absen}</div>
+            <div class="text-xs text-slate-500 mt-1">Login Terakhir: ${formatTimestamp(student.last_login)}</div>
+          </div>
+
+          <div>
+            <div class="font-bold text-xs uppercase text-slate-500 mb-1">Progres Belajar</div>
+            <div class="text-xs text-slate-700">
+              Total: <strong>${progress ? progress.progress_percentage : 0}%</strong> (${progress ? progress.status : '-'}) •
+              Posisi Terakhir: <strong>${progress ? progress.current_section : '-'}</strong>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-bold text-xs uppercase text-slate-500 mb-1">Riwayat Aktivitas</div>
+            ${activities.length > 0 ? `
+              <ul class="space-y-1 text-xs">
+                ${activities.map(a => `
+                  <li class="flex justify-between p-2 rounded-lg bg-slate-50 border border-slate-200">
+                    <span>${a.activity_name} (${a.attempts}x coba)</span>
+                    <span class="font-bold text-mathindigo-700">Skor: ${a.score}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            ` : '<p class="text-xs text-slate-400 italic">Belum ada aktivitas yang diselesaikan.</p>'}
+          </div>
+
+          <div>
+            <div class="font-bold text-xs uppercase text-slate-500 mb-1">Hasil Evaluasi Akhir</div>
+            ${evaluation
+              ? `<p class="text-xs text-emerald-700 font-bold">Nilai: ${evaluation.score} (${evaluation.correct_count} Benar, ${evaluation.wrong_count} Salah)</p>`
+              : '<p class="text-xs text-slate-400 italic">Belum mengerjakan evaluasi akhir.</p>'
+            }
+          </div>
+
+          <div>
+            <div class="font-bold text-xs uppercase text-slate-500 mb-1">Refleksi Siswa</div>
+            ${reflection
+              ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+                   <div class="font-bold text-amber-900">${reflection.understanding_level}</div>
+                   <p class="mt-1 text-slate-700">"${reflection.response}"</p>
+                 </div>`
+              : '<p class="text-xs text-slate-400 italic">Belum mengisi refleksi.</p>'
+            }
+          </div>
+        </div>
+      `;
+      openModal(`Detail Capaian Murid (Matematika)`, html);
+    }
+
+    function exportDashboardCSV() {
+      const db = initDatabase();
+      if (db.students.length === 0) {
+        playTone('error');
+        showToast('Belum ada data siswa aktual untuk diekspor.', 'warning');
+        return;
+      }
+
+      const headers = ['Nama Siswa', 'Kelas', 'No Absen', 'Waktu Login Terakhir', 'Progress (%)', 'Nilai Evaluasi', 'Status', 'Tahap Terakhir', 'Refleksi'];
+      const rows = db.students.map(st => {
+        const prog = db.progress.find(p => p.student_id === st.id);
+        const evalRec = db.evaluation.find(e => e.student_id === st.id);
+        const refl = db.reflection.find(r => r.student_id === st.id);
+        return [
+          `"${st.nama.replace(/"/g, '""')}"`,
+          `"${st.kelas}"`,
+          st.nomor_absen,
+          `"${formatTimestamp(st.last_login)}"`,
+          prog ? prog.progress_percentage : 0,
+          evalRec ? evalRec.score : '-',
+          `"${prog ? prog.status : 'Belum Mulai'}"`,
+          `"${prog ? prog.current_section : '-'}"`,
+          `"${refl ? refl.response.replace(/"/g, '""') : '-'}"`
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Rekap_MPI_Matematika_Kelas3B_11Jan2027.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      playTone('success');
+      showToast('File CSV rekap nilai Matematika berhasil diunduh!', 'success');
+    }
+
+    function renderTeacherDashboard() {
+      const db = initDatabase();
+      const allStudents = db.students;
+
+      const totalSiswa = allStudents.length;
+      const siswaLogin = allStudents.filter(s => Boolean(s.last_login)).length;
+      let sedangBelajar = 0;
+      let siswaSelesai = 0;
+
+      allStudents.forEach(st => {
+        const p = db.progress.find(pr => pr.student_id === st.id);
+        if (p && p.status === 'Selesai') siswaSelesai += 1;
+        else sedangBelajar += 1;
+      });
+
+      const evalScores = db.evaluation.map(e => Number(e.score)).filter(n => !isNaN(n));
+      const rataRataNilai = evalScores.length > 0
+        ? Math.round(evalScores.reduce((a, b) => a + b, 0) / evalScores.length)
+        : 0;
+
+      const filteredStudents = allStudents.filter(st => {
+        const prog = db.progress.find(p => p.student_id === st.id);
+        const statusStr = prog ? prog.status : 'Sedang Belajar';
+        const matchSearch = st.nama.toLowerCase().includes(dashSearch.toLowerCase()) ||
+                            String(st.nomor_absen).includes(dashSearch);
+        const matchKelas = dashFilterKelas === 'ALL' || st.kelas === dashFilterKelas;
+        const matchStatus = dashFilterStatus === 'ALL' || statusStr === dashFilterStatus;
+        return matchSearch && matchKelas && matchStatus;
+      });
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Header Dashboard Guru -->
+          <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-amber-300 mb-2">
+                <span>📊</span>
+                <span>TEACHER DASHBOARD • MONITORING DATA AKTUAL</span>
+              </div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl">
+                Rekap Pembelajaran Matematika Kelas III B
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                SDN 1 Wangunsari Lembang • Materi: Alat Ukur Waktu Jam & Menit (11 Januari 2027)
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="refreshDashboardData()"
+                class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition">
+                🔄 Refresh Data
+              </button>
+              <button type="button" onclick="exportDashboardCSV()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition">
+                📥 Export CSV
+              </button>
+              <button type="button" onclick="navigateTo(activeStudentId ? 'welcome' : 'login')"
+                class="px-4 py-2.5 rounded-xl bg-mathindigo-600 hover:bg-mathindigo-500 text-white text-xs sm:text-sm font-bold shadow transition">
+                ← Kembali ke Ruang Siswa
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Kartu Statistik Utama -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Total Siswa</div>
+              <div class="font-display font-extrabold text-2xl text-slate-900 mt-1">${totalSiswa}</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Siswa Login</div>
+              <div class="font-display font-extrabold text-2xl text-mathindigo-600 mt-1">${siswaLogin}</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Sedang Belajar</div>
+              <div class="font-display font-extrabold text-2xl text-amber-600 mt-1">${sedangBelajar}</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Siswa Selesai</div>
+              <div class="font-display font-extrabold text-2xl text-emerald-600 mt-1">${siswaSelesai}</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Rata-rata Nilai</div>
+              <div class="font-display font-extrabold text-2xl text-violet-600 mt-1">${rataRataNilai}</div>
+            </div>
+          </div>
+
+          <!-- Filter & Pencarian -->
+          <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="grid sm:grid-cols-4 gap-3 mb-5">
+              <div class="sm:col-span-2">
+                <input type="text" value="${dashSearch}" oninput="updateDashFilter('search', this.value)"
+                  placeholder="🔍 Cari nama siswa atau nomor absen..."
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-mathindigo-600" />
+              </div>
+              <div>
+                <select onchange="updateDashFilter('kelas', this.value)"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                  <option value="ALL" ${dashFilterKelas === 'ALL' ? 'selected' : ''}>Semua Kelas</option>
+                  <option value="III B" ${dashFilterKelas === 'III B' ? 'selected' : ''}>Kelas III B</option>
+                  <option value="III A" ${dashFilterKelas === 'III A' ? 'selected' : ''}>Kelas III A</option>
+                  <option value="III C" ${dashFilterKelas === 'III C' ? 'selected' : ''}>Kelas III C</option>
+                </select>
+              </div>
+              <div>
+                <select onchange="updateDashFilter('status', this.value)"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                  <option value="ALL" ${dashFilterStatus === 'ALL' ? 'selected' : ''}>Semua Status</option>
+                  <option value="Sedang Belajar" ${dashFilterStatus === 'Sedang Belajar' ? 'selected' : ''}>Sedang Belajar</option>
+                  <option value="Selesai" ${dashFilterStatus === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Tabel Data Aktual Siswa -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-3.5 font-bold">Nama</th>
+                    <th class="p-3.5 font-bold">Kelas</th>
+                    <th class="p-3.5 font-bold">Login</th>
+                    <th class="p-3.5 font-bold">Progress</th>
+                    <th class="p-3.5 font-bold">Nilai</th>
+                    <th class="p-3.5 font-bold">Status</th>
+                    <th class="p-3.5 font-bold">Aktivitas Terakhir</th>
+                    <th class="p-3.5 font-bold text-center">Detail</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  ${filteredStudents.length === 0 ? `
+                    <tr>
+                      <td colspan="8" class="p-8 text-center text-slate-500">
+                        <div class="text-3xl mb-2">📭</div>
+                        <div class="font-bold text-slate-700">Belum Ada Data Siswa Aktual</div>
+                        <p class="text-xs mt-1">Data pada tabel ini akan otomatis terisi saat siswa melakukan login dan belajar di MPI Matematika ini.</p>
+                      </td>
+                    </tr>
+                  ` : filteredStudents.map(st => {
+                    const prog = db.progress.find(p => p.student_id === st.id);
+                    const evalRec = db.evaluation.find(e => e.student_id === st.id);
+                    const pct = prog ? prog.progress_percentage : 0;
+                    const status = prog ? prog.status : 'Sedang Belajar';
+                    const stepObj = STUDENT_STEPS.find(s => s.id === (prog ? prog.current_section : ''));
+                    const lastActLabel = stepObj ? stepObj.label : 'Baru Login';
+
+                    return `
+                      <tr class="hover:bg-slate-50 transition">
+                        <td class="p-3.5">
+                          <div class="font-bold text-slate-900">${st.nama}</div>
+                          <div class="text-[11px] text-slate-500">Absen ${st.nomor_absen}</div>
+                        </td>
+                        <td class="p-3.5 font-semibold text-slate-700">${st.kelas}</td>
+                        <td class="p-3.5 text-xs text-slate-600">${formatTimestamp(st.last_login)}</td>
+                        <td class="p-3.5">
+                          <div class="flex items-center gap-2">
+                            <div class="w-20 bg-slate-200 h-2 rounded-full overflow-hidden">
+                              <div class="bg-mathindigo-600 h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                            <span class="font-bold text-xs text-slate-700">${pct}%</span>
+                          </div>
+                        </td>
+                        <td class="p-3.5 font-display font-extrabold text-slate-900">
+                          ${evalRec ? evalRec.score : '-'}
+                        </td>
+                        <td class="p-3.5">
+                          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                            status === 'Selesai'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }">
+                            ${status}
+                          </span>
+                        </td>
+                        <td class="p-3.5 text-xs text-slate-600">${lastActLabel}</td>
+                        <td class="p-3.5 text-center">
+                          <button type="button" onclick="viewStudentDetailModal('${st.id}')"
+                            class="px-3 py-1.5 rounded-lg bg-mathindigo-50 hover:bg-mathindigo-100 text-mathindigo-700 font-bold text-xs border border-mathindigo-200">
+                            Lihat
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 8. INISIALISASI SAAT HALAMAN DIMUAT
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initDatabase();
+      const savedStudentId = localStorage.getItem('mpi_mat_active_student_id');
+      if (savedStudentId) {
+        const { student, progress } = getStudentRecord(savedStudentId);
+        if (student) {
+          activeStudentId = student.id;
+          currentView = (progress && progress.current_section) ? progress.current_section : 'welcome';
+        }
+      }
+      refreshHeaderProgressUI();
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
